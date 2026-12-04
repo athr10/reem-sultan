@@ -457,7 +457,7 @@ function renderPerf(){
   const cur = {};
   wrongStore.forEach(id => { const q = byId[id]; if (q) cur[q.t] = (cur[q.t] || 0) + 1; });
   const names = {}; Object.keys(tp).forEach(t => names[t] = 1); Object.keys(cur).forEach(t => names[t] = 1);
-  const rows = Object.keys(names).map(t => { const s = tp[t] || {n:0, c:0}; const w = cur[t] || 0; return {t, n:s.n, c:s.c, bad:s.n - s.c, cur:w}; })
+  const rows = Object.keys(names).map(t => { const s = tp[t] || {n:0, c:0}; const w = cur[t] || 0; return {t, n:s.n, c:s.c, bad:s.n - s.c, cur:w, u:s.u || 0}; })
     .sort((a, b) => (b.cur - a.cur) || (b.bad - a.bad));
   if (!rows.length){ body.innerHTML = '<p style="text-align:center;color:var(--mut);font-size:13px;margin-top:16px;line-height:2">لا توجد بيانات بعد.<br>أكمل جولة وسيظهر هنا عدد أغلاطك في كل عنوان.</p>'; return; }
   rows.forEach(r => {
@@ -468,7 +468,7 @@ function renderPerf(){
     const b = document.createElement("span"); b.className = "p"; b.textContent = r.n ? AR(pct) + "٪ أغلاط" : "";
     top.appendChild(a); top.appendChild(b); d.appendChild(top);
     const m = document.createElement("div"); m.className = "m";
-    m.textContent = "أغلاط لم تُصحَّح بعد: " + AR(r.cur) + (r.n ? " · أغلاط الإجابات: " + AR(r.bad) + " من " + AR(r.n) : "");
+    m.textContent = "أغلاط لم تُصحَّح بعد: " + AR(r.cur) + (r.n ? " · أغلاط الإجابات: " + AR(r.bad) + " من " + AR(r.n) : "") + (r.u ? " · أسئلة غير مؤكدة الجواب (للتغطية فقط، لا تدخل في النسبة): " + AR(r.u) : "");
     d.appendChild(m);
     if (r.n){ const sb = document.createElement("div"); sb.className = "sbar"; const i = document.createElement("i"); i.style.width = pct + "%"; sb.appendChild(i); d.appendChild(sb); }
     const bx = document.createElement("div"); bx.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;margin-top:10px";
@@ -569,8 +569,9 @@ function pick(i, restoring = false){
   const opts = $("q-opts").children;
   if (q.u){
     for (let k = 0; k < opts.length; k++){ opts[k].disabled = true; if (k === i) opts[k].classList.add("picked"); else opts[k].classList.add("dim"); }
+    if (!restoring && !isTrial){ try{ const s0 = stats[q.s] = stats[q.s] || {n:0, c:0}; s0.u = (s0.u || 0) + 1; LS.set(K_STATS, stats); const tp0 = LS.get("smlepro_topics", {}); const t0 = tp0[q.t] = tp0[q.t] || {n:0, c:0}; t0.u = (t0.u || 0) + 1; LS.set("smlepro_topics", tp0); }catch(e){} }
     const fb0 = $("q-fb"); fb0.className = "fb no"; fb0.innerHTML = '<span class="ic">!</span><span>الجواب غير مؤكد: لا يوجد مفتاح موثوق، لم تُحسب في نقاطك</span>';
-    const n0 = $("q-note"); n0.style.whiteSpace = "pre-line"; n0.textContent += (q.nt ? "\nملاحظة المصحح (Alhomrani): " + q.nt : "\nلا توجد ملاحظة من المصحح"); n0.className = "note on";
+    const n0 = $("q-note"); n0.style.whiteSpace = "pre-line"; n0.textContent += (q.nt ? "\nملاحظة من المصدر، قد تخص سؤالاً مجاوراً: " + q.nt : "\nلا توجد ملاحظة من المصدر"); n0.className = "note on";
     $("q-prog").style.width = ((idx+1) / round.length * 100) + "%";
     const nb0 = $("btn-next"); nb0.textContent = idx + 1 < round.length ? "السؤال التالي" : "عرض النتيجة"; nb0.className = "next-btn on";
     saveProg(); return;
@@ -601,7 +602,7 @@ function pick(i, restoring = false){
     }
     $("q-score").textContent = "النقاط: " + AR(score);
     if (q.n){ const n = $("q-note"); n.textContent = "ملاحظة البنك: " + q.n; n.className = "note on"; }
-    if (q.s === "sim"){ const n = $("q-note"); if (q.g && q.gi > 1 && q.ch !== undefined) n.textContent += "\nالجواب: " + (q.ch ? "يختلف عن الصيغة الأولى (جواب الأولى: " + q.ba + ")" : "نفس جواب الصيغة الأولى"); if (q.nt) n.textContent += "\nملاحظة المصحح (Alhomrani): " + q.nt; }
+    if (q.s === "sim"){ const n = $("q-note"); if (q.g && q.gi > 1 && q.ch !== undefined) n.textContent += "\nالجواب: " + (q.ch ? "يختلف عن الصيغة الأولى (جواب الأولى: " + q.ba + ")" : "نفس جواب الصيغة الأولى"); if (q.nt) n.textContent += "\nملاحظة من المصدر، قد تخص سؤالاً مجاوراً: " + q.nt; }
   }
   $("q-prog").style.width = ((idx+1) / round.length * 100) + "%";
   const nb = $("btn-next");
