@@ -444,7 +444,7 @@ function setMode(m){ selMode = m; $("mode-chips").querySelectorAll(".chip").forE
 const parseNum = s => { const t = (s||"").replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[^0-9]/g, ""); return t ? parseInt(t, 10) : NaN; };
 (function initChips(){
   const cntChips = $("cnt-chips");
-  [10, 20, 50, 0, -1].forEach(v => {
+  [10, 20, 50, 100, 200, 0, -1].forEach(v => {
     const c = document.createElement("button");
     c.className = "chip" + (v === 20 ? " sel" : "");
     c.textContent = v === 0 ? "الكل" : v === -1 ? "نطاق مخصص" : AR(v);
